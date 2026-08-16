@@ -1,0 +1,5 @@
+aws_region      = "ap-south-1"
+project         = "sentinel"
+environment     = "dev"
+vpc_cidr        = "10.20.0.0/16"
+cluster_version = "1.31"
