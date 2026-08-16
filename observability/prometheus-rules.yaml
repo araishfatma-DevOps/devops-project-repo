@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sentinel-api
+  namespace: monitoring
+  labels: { release: kube-prometheus-stack }
+spec:
+  groups:
+    - name: sentinel-api
+      rules:
+        - alert: SentinelApiHighErrorRate
+          expr: sum(rate(sentinel_http_request_duration_seconds_count{status_code=~"5.."}[5m])) / sum(rate(sentinel_http_request_duration_seconds_count[5m])) > 0.05
+          for: 10m
+          labels: { severity: critical }
+          annotations:
+            summary: "Sentinel API error rate is above 5%"
+            runbook_url: "https://github.com/YOUR_GITHUB_USERNAME/sentinel-api/blob/main/docs/RUNBOOK.md#high-error-rate"
+        - alert: SentinelApiHighLatency
+          expr: histogram_quantile(0.95, sum(rate(sentinel_http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: "Sentinel API p95 latency is above 500ms"
